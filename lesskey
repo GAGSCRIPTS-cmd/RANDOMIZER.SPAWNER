@@ -1,0 +1,231 @@
+-- 🚀 Pet GUI Combo: Egg Randomizer + Mutation Finder (Modified for Executor)
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui", CoreGui)
+gui.Name = "PetComboGUI"
+gui.ResetOnSpawn = false
+
+-- Glassy Frame
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 220, 0, 180)
+frame.Position = UDim2.new(0.02, 0, 0.2, 0)
+frame.BackgroundTransparency = 0.4
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0) -- Black glass
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+local UIStroke = Instance.new("UIStroke", frame)
+UIStroke.Color = Color3.fromRGB(200, 200, 200)
+UIStroke.Thickness = 1.5
+UIStroke.Transparency = 0.2
+
+local UICorner = Instance.new("UICorner", frame)
+UICorner.CornerRadius = UDim.new(0, 8)
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 25)
+title.Text = "🥚 Pet Randomizer 🧬"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+
+-- Button creator
+local function createButton(text, yPos, color)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.9, 0, 0, 30)
+    btn.Position = UDim2.new(0.05, 0, 0, yPos)
+    btn.BackgroundTransparency = 0.2
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Text = text
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.AutoButtonColor = true
+
+    local corner = Instance.new("UICorner", btn)
+    corner.CornerRadius = UDim.new(0, 6)
+    return btn
+end
+
+-- Buttons
+local btn1 = createButton("Randomize Pets", 35, Color3.fromRGB(0, 170, 255))
+local btn2 = createButton("ESP: ON", 70, Color3.fromRGB(255, 90, 90))
+local btn3 = createButton("Pet Mutation Finder", 105, Color3.fromRGB(255, 200, 90))
+
+-- Credit
+local credit = Instance.new("TextLabel", frame)
+credit.Size = UDim2.new(1, 0, 0, 18)
+credit.Position = UDim2.new(0, 0, 1, -18)
+credit.Text = "By DRXSCRIPTS"
+credit.TextColor3 = Color3.fromRGB(180, 180, 180)
+credit.BackgroundTransparency = 1
+credit.Font = Enum.Font.Gotham
+credit.TextScaled = true
+
+-- Mutations
+local mutations = {
+    "Shiny", "Inverted", "Frozen", "Windy", "Golden", "Mega", "Tiny",
+    "Tranquil", "IronSkin", "Radiant", "Rainbow", "Shocked", "Ascended"
+}
+local currentMutation = "Shiny"
+
+local function findMachine()
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("Model") and obj.Name:lower():find("mutation") then
+            return obj
+        end
+    end
+end
+
+local machine = findMachine()
+local base = machine and machine:FindFirstChildWhichIsA("BasePart")
+local espLabel
+
+if base then
+    local espGui = Instance.new("BillboardGui", base)
+    espGui.Name = "MutationESP"
+    espGui.Adornee = base
+    espGui.Size = UDim2.new(0, 200, 0, 40)
+    espGui.StudsOffset = Vector3.new(0, 3, 0)
+    espGui.AlwaysOnTop = true
+
+    espLabel = Instance.new("TextLabel", espGui)
+    espLabel.Size = UDim2.new(1, 0, 1, 0)
+    espLabel.BackgroundTransparency = 1
+    espLabel.Font = Enum.Font.GothamBold
+    espLabel.TextScaled = true
+    espLabel.TextStrokeTransparency = 0.3
+    espLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
+    espLabel.Text = currentMutation
+
+    RunService.RenderStepped:Connect(function()
+        espLabel.TextColor3 = Color3.fromHSV(tick() % 5 / 5, 1, 1)
+    end)
+end
+
+btn3.MouseButton1Click:Connect(function()
+    btn3.Text = "⏳ Rerolling..."
+    for i = 1, 15 do
+        currentMutation = mutations[math.random(#mutations)]
+        if espLabel then espLabel.Text = currentMutation end
+        wait(0.1)
+    end
+    btn3.Text = "Pet Mutation Finder"
+end)
+
+-- Target Pets
+local TARGET_PETS = {
+    ["Bug Egg"] = {"Dragonfly"},
+    ["Night Egg"] = {"Raccoon"},
+    ["Mythical Egg"] = {"Red Fox"},
+    ["Paradise Egg"] = {"Mimic Octopus"},
+    ["Oasis Egg"] = {"Fennec Fox"},
+    ["Primal Egg"] = {"Spinosaurus", "Ankylosaurus"},
+    ["Dinosaur Egg"] = {"T-Rex"},
+    ["Zen Egg"] = {"Kitsune"},
+    ["Gourmet Egg"] = {"French Fry Ferret"},
+}
+
+-- Eggs
+local eggNames = {
+    "Bug Egg", "Night Egg", "Mythical Egg", "Paradise Egg",
+    "Oasis Egg", "Primal Egg", "Dinosaur Egg", "Zen Egg", "Gourmet Egg"
+}
+
+local PET_POOL = {
+    ["Bug Egg"] = {"Snail", "Giant Ant", "Praying Mantis", "Dragonfly"},
+    ["Night Egg"] = {"Echo Frog", "Raccoon", "Night Owl", "Hedgehog", "Caterpillar"},
+    ["Mythical Egg"] = {"Squirrel", "Red Giant Ant", "Grey Mouse", "Brown Mouse", "Red Fox"},
+    ["Paradise Egg"] = {"Ostrich", "Peacock", "Capybara", "Mimic Octopus"},
+    ["Oasis Egg"] = {"Meerkat", "Sandsnake", "Oxolotl", "Fennec Fox"},
+    ["Primal Egg"] = {"Parasaurolophus", "Iguanodon", "Dilophosaurus", "Ankylosaurus", "Spinosaurus"},
+    ["Dinosaur Egg"] = {"T-Rex", "Raptor", "Triceratops", "Pterodactyl", "Brontosaurus"},
+    ["Zen Egg"] = { "Shiba Inu", "Nihonzaru", "Tanuki", "Tanchouzuru", "Kappa", "Kitsune" },
+    ["Gourmet Egg"] = { "Bagel Bunny", "Pancake Mole", "Sushi Bear", "Spaghetti Sloth", "French Fry Ferret" },
+}
+
+local function predictPet(egg)
+    local pool = PET_POOL[egg.Name]
+    if not pool then return nil end
+    return pool[math.random(1, #pool)]
+end
+
+-- Randomize Pets
+btn1.MouseButton1Click:Connect(function()
+    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local range = 30
+    for _, egg in pairs(Workspace:GetDescendants()) do
+        if table.find(eggNames, egg.Name) and egg:IsA("Model") then
+            local part = egg:FindFirstChildWhichIsA("BasePart")
+            if part and (part.Position - root.Position).Magnitude <= range then
+                if egg:FindFirstChild("ESP") then egg.ESP:Destroy() end
+                if egg:FindFirstChild("DIVINE") then egg.DIVINE:Destroy() end
+
+                local predicted = predictPet(egg)
+
+                local esp = Instance.new("BillboardGui", egg)
+                esp.Name = "ESP"
+                esp.Size = UDim2.new(0, 150, 0, 30)
+                esp.AlwaysOnTop = true
+                esp.Adornee = part
+
+                local label = Instance.new("TextLabel", esp)
+                label.Size = UDim2.new(1, 0, 1, 0)
+                label.BackgroundTransparency = 1
+                label.Text = predicted
+                label.TextColor3 = Color3.new(1, 1, 1)
+                label.Font = Enum.Font.GothamBold
+                label.TextScaled = true
+                label.TextStrokeTransparency = 0.3
+                label.TextStrokeColor3 = Color3.new(0, 0, 0)
+
+                -- Green text for target pets only
+                local divinePets = TARGET_PETS[egg.Name]
+                if divinePets and table.find(divinePets, predicted) then
+                    local divine = Instance.new("BillboardGui", egg)
+                    divine.Name = "DIVINE"
+                    divine.Size = UDim2.new(0, 180, 0, 20)
+                    divine.StudsOffset = Vector3.new(0, 2, 0)
+                    divine.AlwaysOnTop = true
+                    divine.Adornee = part
+
+                    local divineLabel = Instance.new("TextLabel", divine)
+                    divineLabel.Size = UDim2.new(1, 0, 1, 0)
+                    divineLabel.BackgroundTransparency = 1
+                    divineLabel.Text = predicted
+                    divineLabel.Font = Enum.Font.GothamBlack
+                    divineLabel.TextScaled = true
+                    divineLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+                    divineLabel.TextStrokeTransparency = 0.2
+                    divineLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
+                end
+            end
+        end
+    end
+
+    btn1.Text = "⏳ RANDOMIZING"
+    wait(2)
+    btn1.Text = "Randomize Pets"
+end)
+
+-- Toggle ESP
+local espEnabled = true
+btn2.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+    btn2.Text = espEnabled and "ESP: ON" or "ESP: OFF"
+    for _, egg in ipairs(Workspace:GetDescendants()) do
+        if egg:IsA("Model") and egg:FindFirstChild("ESP") then
+            egg.ESP.Enabled = espEnabled
+        end
+    end
+end)
