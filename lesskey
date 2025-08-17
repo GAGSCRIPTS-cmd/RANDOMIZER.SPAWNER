@@ -137,7 +137,7 @@ local TARGET_PETS = {
 -- Eggs
 local eggNames = {
     "Bug Egg", "Night Egg", "Mythical Egg", "Paradise Egg",
-    "Oasis Egg", "Primal Egg", "Dinosaur Egg", "Zen Egg", "Gourmet Egg"
+    "Oasis Egg", "Primal Egg", "Dinosaur Egg", "Zen Egg", "Gourmet Egg", "Bee Egg", "Anti Bee Egg"
 }
 
 local PET_POOL = {
@@ -150,6 +150,9 @@ local PET_POOL = {
     ["Dinosaur Egg"] = {"T-Rex", "Raptor", "Triceratops", "Pterodactyl", "Brontosaurus"},
     ["Zen Egg"] = { "Shiba Inu", "Nihonzaru", "Tanuki", "Tanchouzuru", "Kappa", "Kitsune" },
     ["Gourmet Egg"] = { "Bagel Bunny", "Pancake Mole", "Sushi Bear", "Spaghetti Sloth", "French Fry Ferret" },
+    ["Bee Egg"] = { "Bee", "Honey Bee", "Bear Bee", "Petal Bee", "Queen Bee" },
+    ["Anti Bee Egg"] = { "Wasp", "Tarantula Hawk", "Moth", "Butterfly", "Disco Bee" },
+
 }
 
 local function predictPet(egg)
